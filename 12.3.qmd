@@ -1,0 +1,99 @@
+---
+title: "Anova and regression 2025"
+format: html
+embed-resources: true
+author: Christian Jimenez
+---
+
+```{r, message=FALSE, echo=FALSE}
+library(tidyverse)
+```
+# Problem 1
+Does this sample data provide evidence that sepal width is dependent on species in the population from which this sample is drawn? Test at significance level $\alpha= .05$
+.
+```{r}
+ggplot(iris, aes(x = Sepal.Width,
+                 y = Species)) +
+  geom_boxplot()+
+  geom_jitter()+
+  theme_minimal()
+```
+
+```{r}
+model1 <- aov(iris$Sepal.Width ~ iris$Species )
+summary(model1)
+```
+As we can see our p value is 2e-16 showing us that the P value is really close to zero, which is significantly below the 0.05 showing that our sepal width and species are considered to be very closely related with each other.
+
+
+# Problem 2
+Follow up on problem 1 by comparing mean sepal widths pairwise across different species using the post-hoc test covered in class.
+
+```{r}
+TukeyHSD(model1)
+```
+Adding on, despite the close relationships between width and species (virginica, versicolor, setosa), each specie share a diffrent means from eachotherm. Each upper and lower bounds are not equal to zero showing that all species means are significantly different from each other.
+
+# Problem 3
+Is sepal width a statistically significant explainer of petal width? Follow all best-practices from class.
+
+```{r}
+ggplot(file, aes(x=lifestyle, y=systolic)) +
+  geom_boxplot() + geom_jitter() + theme_minimal()
+```
+
+```{r}
+ggplot(iris, aes(x = Sepal.Width, y = Petal.Width)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme_minimal()
+
+```
+From our testing we are able to clearly see the clear relation between both sepal width and petal width (p < 0.001). we can see as the petal width becomes smaller we will expect our sepal width to become bigger, And vice versa. As the sepal width becomes bigger our petal width will become smaller.
+
+# Problem 4
+Construct a parallel-slopes model explaining petal width with sepal width and species. Write the equation of the model, making sure the meanings of your variables are clear. Also include a plot.
+
+```{r}
+model3 <- lm(Petal.Width ~ Sepal.Width + Species, data = iris)
+summary(model3)
+```
+$y = b_0 +b_1x_1 + b_2x_2$ 
+
+or in other words
+
+$Petal.Width = B_0 + B_1Sepal.Width+ B_2Species$
+
+where
+
+$B_0$ = intercept
+
+$B_1$ = slope for sepal width
+
+
+```{r}
+ggplot(iris, aes(x = Sepal.Width,
+                     y = Petal.Width,
+                     color = Species)) +
+  geom_point() +
+  geom_smooth(method = "lm",
+              se = FALSE) +
+  scale_color_brewer(palette = "Dark2")+
+  theme_minimal()
+```
+# Problem 5
+Construct an attractive residual plot for the model in the last problem. Comment on any patterns that you observe.
+
+```{r}
+library(broom)
+curved_aug <- augment(model3)
+glimpse(curved_aug)
+
+ggplot(curved_aug, aes(x = .fitted,
+                         y = .resid )) +
+  geom_point()+
+  theme_minimal()+
+  geom_hline(yintercept = 0, linetype = 'dashed', color = 'red')
+```
+As we can see all points hover around 0, and are separated in their different distinct clusters. Each cluster representing a different species from our data set, and showing that our model is fitting of our data properly. 
+

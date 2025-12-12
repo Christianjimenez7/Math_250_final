@@ -1,0 +1,173 @@
+---
+title: "Math 250 final"
+author: "Christian"
+format: html
+editor: visual
+---
+
+```{r, echo=FALSE, message=FALSE}
+library(tidyverse)
+library(readxl)
+library(gt)
+file <- read_csv('billboard.csv')
+```
+
+# Final Exam Math 250
+
+I will be further investigating the Tidy Tuesday GitHub `billboard` dataset, primarily focusing on the top hits and exploring why they may appear on the list over other artists.
+
+```{r}
+top_songs <- file %>%
+  arrange(desc(weeks_at_number_one)) %>%
+  select(song,
+         artist,
+         weeks_at_number_one,
+         energy,
+         lyrical_topic, 
+         explicit) %>%
+  head(10)
+
+gt(top_songs)
+```
+
+I decided to focus on only a few variables: song, artist, weeks at number one, energy, lyrical topic, and whether the song is explicit. At first glance, there aren’t many clear patterns besides the explicit content count only showing three out of the ten songs are explicit. This may suggest that songs that are more suitable for all ages are more likely to hold their place on billboard's for longer.
+
+
+But after looking closely I was able to see how the main topics that are continuous are songs about lust, sex, love, death. We will explore whether these topics correlate with a longer duration at number one.
+
+```{r}
+file_clean <- file %>%
+  mutate(topic_group = ifelse(grepl("lust|sex|love|death", 
+                                    lyrical_topic, 
+                                    ignore.case = TRUE),
+                              "Lust/Sex/Love/Death",
+                              "Other"))
+
+ggplot(file_clean, aes(x = topic_group, 
+                       y = weeks_at_number_one,
+                       fill = topic_group ))+
+  geom_bar(stat = "identity") +
+  theme_minimal() +
+  scale_color_brewer(palette = "Dark2") +
+  labs(title = "Total Weeks On Billboard by Topic Group",
+       x = "Topics",
+       y = "Weeks at #1")
+```
+
+## Observations
+
+We see a strong correlation between both topics, showing a very strong inference that songs about lust, sex, love and death are doubling the numbers of weeks on the billboard, suggesting that these themes may help a song stay at the top of the charts longer.
+
+
+To further expand on this point, I will be choosing my favorite artist `Drake`. Will Drake's top songs show the same correlation?
+
+```{r}
+  clean <- file_clean %>%
+  mutate(year = year(date))
+```
+
+```{r}
+drake_songs <- clean %>%
+  filter(grepl("drake", artist, ignore.case = TRUE))
+```
+
+```{r}
+drake_top <- drake_songs %>%
+  arrange(desc(weeks_at_number_one)) %>%
+  select(song, artist, topic_group, weeks_at_number_one, year)
+
+gt(drake_top)
+
+
+```
+
+```{r}
+drake_top %>%
+  group_by(topic_group) %>%
+  summarise(Counts = n()) %>%
+  mutate(Average = Counts / sum(Counts) * 100) %>%
+  gt()
+```
+
+Drakes is averaging over 69% of his hits with themese of lust, sex, love, or death. Now to further prove my point lets pick one more. Let's pick one of Drakes enemies, `Kanye`.
+
+```{r}
+Kanye_songs <- clean %>%
+  filter(grepl("kanye", artist, ignore.case = TRUE))
+```
+
+```{r}
+Kanye_top <- Kanye_songs %>%
+  arrange(desc(weeks_at_number_one)) %>%
+  select(song,
+         artist, 
+         topic_group,
+         weeks_at_number_one,
+         year)
+
+gt(Kanye_top)
+```
+
+```{r}
+Kanye_top %>%
+  group_by(topic_group) %>%
+  summarise(Counts = n()) %>%
+  mutate(Average = Counts / sum(Counts) * 100) %>%
+  gt()
+```
+
+As we can see we share similar results with the Vast majority of top hits revolving around the same topics, totaling 80% of all of Kanye's top hits.
+
+```{r, message=FALSE}
+Chart_showing <- clean %>%
+  group_by(topic_group, 
+           year)%>%
+    summarise(number_of_hits = n(), .groups = 'drop')
+
+  ggplot(Chart_showing, aes(x = year, y = number_of_hits, color = topic_group)) +
+  geom_point()+
+  geom_smooth(se = FALSE) +
+  scale_color_brewer(palette = "Dark2") +
+  theme_minimal() +
+  labs(title = "Top Hits Trend",
+       x = "Year",
+       y = "Number of #1 Hits")+
+    
+  annotate(geom = "text",
+           x = 2016,          
+           y = 11,            
+           label = "One Dance (Drake)",
+           size = 3) +
+      annotate("rect",
+           xmin = 2016,
+           xmax = 2017,  
+           ymin = 9.5,   
+           ymax = 10.5,
+           fill = "black")+
+    
+    annotate(geom = "text",
+           x = 2011,          
+           y = 6,            
+           label = "E.T. (Ft Kanye)",
+           size = 3) +
+      annotate("rect",
+           xmin = 2011,
+           xmax = 2012,  
+           ymin = 4.5,   
+           ymax = 5.5,
+           fill = "black")
+    
+    
+   
+
+```
+
+# Conclusion
+
+To conclude everything I decided to see wether year may play a factor showing an evolution of taste or possible trends shifting around, While trends shift slightly closer to the present year, distinction is still evident. 
+
+Ultimately, we conclude top hits share one thing in common and that's with topics that us as the listener can relate to. Whether it’s love, intimacy, lust, or death, these topics grab our attention and make the songs memorable and relatable [^1]. Music serves as a mirror of human experience, and the songs that rise to the top often do so. By examining trends over time, we see the timeless themes that continue to capture our attention and soar on the charts.
+
+[^1]: <https://aimusicservice.com/blogs/music-creation/things-to-write-a-song-about?srsltid=AfmBOopuVDhJGv9e13SF1yXrRLtwlHabFQ_fxju86fXkfs070jGrhTX->
+
+    \

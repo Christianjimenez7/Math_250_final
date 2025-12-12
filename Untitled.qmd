@@ -1,0 +1,30 @@
+---
+title: "12-1"
+format: html
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(modeldata)
+glimpse(crickets)
+```
+
+```{r}
+ggplot(crickets, aes(x = temp,
+                     y = rate,
+                     color =species))+
+geom_point()+
+  geom_smooth(method = 'lm')
+
+model_sm <- lm( rate ~ temp + species,
+                data = crickets)
+summary(model_sm)
+```
+$rate = \beta_0 + \beta_1\times temp + \beta_2\times speciesNiveus + \beta3\times speciesNieveas\times temp$
+```{r}
+model_large <- lm( rate ~ temp * species,
+                data = crickets)
+summary(model_large)
+```
+

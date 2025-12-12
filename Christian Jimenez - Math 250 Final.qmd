@@ -1,0 +1,134 @@
+---
+title: "Math 250 final exam (autumn 2025)"
+author: "Christian Jimenez"
+format: html
+editor: visual
+---
+```{r, message=FALSE, echo = FALSE}
+library(tidyverse)
+library(readxl)
+file <- read_csv('pressure.csv')
+```
+
+# Problem 1
+
+Is systolic blood pressure associated with lifestyle (urban/rural/suburban)? Test at significance level 
+$\alpha = .05$, following all standards and best-practices from class.
+
+$H_0$ = There is no difference
+
+
+$H_1$ = There is a difference
+
+```{r, fig.alt= "Box Plot showing grouping between ststlic and diffrent lifestyles"}
+ggplot(file, aes(x = lifestyle,
+                  y = systolic)) +
+  geom_boxplot() +
+  geom_jitter()+
+  theme_minimal()
+```
+
+```{r}
+model1 <- aov(file$systolic ~ file$lifestyle )
+summary(model1)
+```
+With our P value < 2e-16, infers our value is very close to zero, which shows us that we are way below our $\alpha= .05$, showing that there is a significant difference between systolic blood pressure and our lifestyle (urban/rural/suburban). We will be rejecting our null hypothesis.
+```{r}
+TukeyHSD(model1)
+```
+After running our Tukey HSD our results show a significant association. Showing that urban people reflect a higher blood pressure, following rural, and with our lowest blood pressure being suburban lifestyles. Showing us there is a significant association between lifestyle and systolic numbers.
+
+
+
+# Problem 2
+$H_0 = 128$ 
+
+
+$H_1 \neq 128$ 
+
+
+Assume the average systolic blood pressure of all Americans is 128. Does this data provide evidence that Ohioans are different? Test at level $\alpha= .05$, following all standards and best-practices from class.
+```{r, message=FALSE, fig.alt="Histogram showing mean of systolic by lifestyle"}
+ggplot(file, aes(x = systolic)) + 
+  geom_histogram() +
+  geom_vline(xintercept = 128)+
+  theme_minimal()+
+  theme_linedraw()
+```
+
+```{r}
+t.test(file$systolic, mu = 128)
+```
+After running our t test we clearly see a 95 confidence of 126.9 through 133.9 with a mean systolic of 130.4, but this does not revoke our hypothesis just yet, with a p value of 0.17 is far greater than 0.05, meaning we cannot reject our null hypothesis. Although with a sample mean of 130 higher than our 128 we cannot say Ohioans blood pressure is different from all Americans.
+
+
+# Problem 3
+```{r, echo=FALSE, message=FALSE}
+file2 <- read_csv('college.csv')
+file2
+```
+
+The next two problems refer to the college data set. Is there evidence that acceptance rate (the fraction of applications accepted) is a statistically significant explainer of graduation rate? Test at level $\alpha= .05$, following all standards and best-practices from class.
+```{r}
+model <- lm(Accept ~ Grad.Rate, data = file2)
+summary(model)
+```
+
+```{r, message=FALSE, fig.alt="Chart showing gradeution rates with accpetance"}
+ggplot(file2, aes(x = Accept, y = Grad.Rate))+
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme_minimal()
+```
+From our testing we are able to clearly see how graduation rates does not share a *significant* relationship with acceptance rates. With a P value of 0.52 > 0.05 and a R square of nearly zero (0.004308), shows on how our model shows so little variation with acceptance rate, even shown in our graph. A almost perfectly horizontal line. Ultimately graduation rate will not help predict acceptance rates.
+
+# Problem 4
+obtain a parallel-slopes model for graduation rate using acceptance rate and public/private as explainers. Write the model equation, clearly explaining the meaning of each coefficient. Include a relevant plot.
+
+
+What graduation rate does this model predict for a private college with acceptance rate of 85%?
+```{r}
+model2 <- lm(Grad.Rate ~ Accept + Private, data = file2)
+summary(model2)
+```
+$y = b_0 +b_1x_1 + b_2x_2$ 
+
+or in other words
+
+$Grad.Rate = B_0 + B_1Accept+ B_2Private$
+
+where
+
+$B_0$ = intercept
+
+$B_1$ = slope for Acceptance
+```{r, message=FALSE}
+ggplot(file2, aes(x = Accept,
+                     y = Grad.Rate,
+                     color = Private)) +
+  geom_point() +
+  geom_smooth(method = "lm",
+              se = FALSE) +
+  scale_color_brewer(palette = "Dark2")+
+  theme_minimal()
+
+```
+The graduation rate for a college with 85% acceptance rate is 
+
+($Grad.Rate = B_0 + B_1Accept+ B_2Private$ 
+
+= 
+
+$Grad.rate = 4.8 + 2.03e^-05 *$ 85% acceptance rate $+ 1.8$ )
+
+or in other words
+
+$Grad.rate = 48 + 0.0000203 * 85 + 18 = 66$ )
+
+just about 66%.
+
+
+
+
+# Problem 5
+
